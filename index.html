@@ -42,6 +42,10 @@ h1,h2{font-family:Alegreya,serif}
 #tutupMenu[hidden]{display:none}
 .paku{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffe56b;border:2px solid #3b1f04}
 #tutupMenu{position:absolute;left:50%;bottom:-32px;margin-left:-30px;width:60px;height:60px;border-radius:50%;padding:0;margin-top:0;margin-bottom:0}
+#putar{display:none;position:fixed;inset:0;z-index:40;background:#3b2314;color:#fff3d6;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;font:700 20px system-ui}
+@media (orientation:portrait) and (pointer:coarse){body.bermain #putar{display:flex}}
+@media (max-height:500px){.kayu{padding:8px 22px 30px}.papan{margin:-8px 0 4px;padding:5px;font-size:19px}.emas{margin:7px 0;padding:6px;font-size:15px}#tutupMenu{width:46px;height:46px;margin:0 0 0 -23px;padding:0;bottom:-24px}
+#mini,#mini canvas{width:120px}#mini canvas{height:92px}#joy{transform:scale(.85);transform-origin:bottom left}#aksi{width:76px;height:76px;bottom:16px}.panel{max-height:94dvh}}
 td,th{border:1px solid #c9a975;padding:4px;vertical-align:top}
 </style>
 </head>
@@ -54,6 +58,7 @@ td,th{border:1px solid #c9a975;padding:4px;vertical-align:top}
 <div id="ctl" hidden><div id="joy"><div id="knob"></div></div><button id="aksi" class="btn" onclick="interact()">Sapa / Jajan</button></div>
 <div id="toast" class="btn text-xs z-30 pointer-events-none opacity-0 transition-opacity">Progres tersimpan otomatis ✓</div>
 <div id="modal"></div>
+<div id="putar"><div style="font-size:64px">📱↻</div>Putar HP ke mode landscape<br>untuk bermain<button class="btn" onclick="keMenu()">Kembali ke Menu</button></div>
 <div id="mini" hidden><canvas width="150" height="115"></canvas><div id="obj"></div></div>
 <div id="title" class="ov"><div class="kayu">
   <i class="paku" style="left:4px;top:4px"></i><i class="paku" style="right:4px;top:4px"></i><i class="paku" style="left:4px;bottom:4px"></i><i class="paku" style="right:4px;bottom:4px"></i>
@@ -172,8 +177,8 @@ const NPC=[
 ['wati','Bu Guru Wati',3,'i',900,650,'#9f1239','📚','Panjenengan kersa sinau basa Jawi?','Anda mau belajar bahasa Jawa?','Inggih, Bu. Kula purun sinau.','Inggih, kula kersa sinau.','D:kersa','Ya, gelem.','K:gelem'],
 ['putri','Mbah Putri',4,'i',400,350,'#6d28d9','🌺','Matur nuwun sampun kersa rawuh, Nak.','Terima kasih sudah mau datang.','Sami-sami, Mbah. Kula remen saged dhateng.','Sami-sami, kula kersa rawuh.','D:rawuh','Padha-padha, Mbah.','K:padha'],
 ['bayan','Pak Bayan',4,'i',220,380,'#854d0e','🍛','Mangga dhahar rumiyin, Nak.','Silakan makan dulu, Nak.','Matur nuwun. Mangga, Bapak dhahar rumiyin.','Inggih, kula badhe dhahar.','D:dhahar','Ya, aku tak mangan.','K:mangan'],
-['dimas','Dimas',4,'n',590,370,'#ea580c','🥁','Wah, kowe ya teka! Wis mangan durung?','Wah, kamu datang juga! Sudah makan?','Durung. Ayo mangan bareng!','Dereng, mangga nedha sareng.','F:dereng','Durung, ayo dhahar.','D:dhahar'],
-['lastri','Bu Lastri',4,'a',300,470,'#0f766e','🎁','Panjenengan mau rawuh karo sapa?','Anda tadi datang dengan siapa?','Aku mau teka karo Budi.','Aku mau rawuh karo Budi.','D:rawuh','Karo Budi. Kowe karo sapa?','K:kowe'],
+['dimas','Dimas',4,'n',590,320,'#ea580c','🥁','Wah, kowe ya teka! Wis mangan durung?','Wah, kamu datang juga! Sudah makan?','Durung. Ayo mangan bareng!','Dereng, mangga nedha sareng.','F:dereng','Durung, ayo dhahar.','D:dhahar'],
+['lastri','Bu Lastri',4,'a',310,400,'#0f766e','🎁','Panjenengan mau rawuh karo sapa?','Anda tadi datang dengan siapa?','Aku mau teka karo Budi.','Aku mau rawuh karo Budi.','D:rawuh','Karo Budi. Kowe karo sapa?','K:kowe'],
 ['dalang','Ki Dalang',4,'i',520,470,'#1f2937','🎭','Panjenengan remen ningali wayang?','Anda suka menonton wayang?','Inggih, Ki. Kula remen ningali.','Inggih, kula remen mirsani.','D:mirsani','Iya, aku seneng ndelok.','K:ndelok']
 ].map(([id,n,st,r,x,y,c,e,...g])=>({id,n,st,r,x,y,c,e,g,lv:REG[r][0],bg:REG[r][1],fg:REG[r][2]}));
 [['darmi','Angkringan Mbok Darmi',1430,1320,'🍢'],['jum','Gudeg Yu Jum',1690,1530,'🍲']].forEach(([id,n,x,y,e])=>NPC.push({id,n,x,y,e,st:0,warung:1,c:'#b45309',lv:'Warung',bg:'#fde68a'}));
@@ -328,8 +333,28 @@ const cv=$('gameCanvas'),g=cv.getContext('2d'),W=2400,H=1800,PAPAN={x:620,y:420}
 const RUMAH=[[250,180,300,120,'#8a3b22','Pendopo'],[650,180,180,100,'#6b3f22','Ndalem Eyang'],[150,480,200,100,'#356b7a','Kalurahan'],[1350,200,160,80,'#b5542f','Lapak Sayur'],[1580,200,160,80,'#356b7a','Lapak Jajan'],[1350,430,160,80,'#7a5a2b','Lapak Batik'],[1350,1200,160,80,'#8a3b22','Angkringan'],[1600,1400,180,90,'#b5542f','Gudeg'],[150,1200,180,100,'#7a5a2b','Omah'],[450,1200,180,100,'#9a4a2a','Omah'],[150,1500,180,100,'#356b7a','Omah'],[550,1500,180,100,'#7a5a2b','Omah']];
 const POHON=[[60,100],[960,120],[1100,400],[1820,120],[60,900],[860,900],[1600,950],[1800,1100],[950,1350],[1100,1650],[1500,1700],[2100,200],[2250,600],[2100,1300],[2300,1600]];
 const PAGAR=[[100,740,600,14],[100,1060,600,14]], SUNGAI=[[1880,0,90,880],[1880,1020,90,780]];
-const obstacles=[...RUMAH.map(r=>r.slice(0,4)),...PAGAR,...SUNGAI,...POHON.map(([x,y])=>[x-12,y,24,35])];
-const tabrak=(x,y)=>obstacles.some(([a,b,w,h])=>x+11>a&&x-11<a+w&&y+28>b&&y+12<b+h);
+// hitbox mengikuti bentuk gambar: dinding, atap trapesium, batang, dan lingkaran daun
+const obstacles=[...RUMAH.map(r=>r.slice(0,4)),...PAGAR.map(([x,y,w,h])=>[x,y-8,w,h+8]),...SUNGAI,[PAPAN.x-28,PAPAN.y-25,56,38],[PAPAN.x-3,PAPAN.y+13,6,18],...POHON.map(([x,y])=>[x-7,y,14,35])];
+const DAUN=POHON.flatMap(([x,y])=>[[x,y-10,35],[x+18,y+4,22]]);
+function tabrak(x,y){
+  const L=x-13,R=x+13,A=y-28,B=y+27; // badan pemain
+  if(obstacles.some(([a,b,w,h])=>R>a&&L<a+w&&B>b&&A<b+h))return true;
+  if(RUMAH.some(([rx,ry,w])=>{
+    const atas=ry-40,bawah=ry+24;if(B<=atas||A>=bawah)return false;
+    // atap melebar ke bawah: cukup periksa tepi pada titik terendah yang beririsan
+    const t=(bawah-Math.min(B,bawah))/64,geser=t*(w*.25+20);
+    return R>rx-20+geser&&L<rx+w+20-geser;
+  }))return true;
+  return DAUN.some(([cx,cy,r])=>Math.hypot(cx-Math.max(L,Math.min(cx,R)),cy-Math.max(A,Math.min(cy,B)))<r);
+}
+function updatePlayerPosition(dx,dy){
+  const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/3)||1,x0=S.x,y0=S.y;
+  for(let i=0;i<n;i++){
+    const xl=S.x;S.x=Math.max(20,Math.min(W-20,S.x+dx/n));if(tabrak(S.x,S.y))S.x=xl;
+    const yl=S.y;S.y=Math.max(40,Math.min(H-50,S.y+dy/n));if(tabrak(S.x,S.y))S.y=yl;
+  }
+  return S.x!==x0||S.y!==y0;
+}
 if(tabrak(S.x,S.y)){S.x=1200;S.y=900}
 let keys={},main=false,gerak=false,last=0,W0,H0,joy={x:0,y:0};
 const fx=$('fx'),f=fx.getContext('2d');
@@ -403,15 +428,20 @@ function draw(){
   g.strokeStyle='#4f8a3a';g.lineWidth=2;
   for(let i=0;i<260;i++){const x=(i*137)%W,y=(i*211)%H,a=Math.sin(T*1.8+x*.02)*4;if((y>880&&y<1020)||(x>1000&&x<1400)||(x>1860&&x<1990))continue;g.beginPath();[-5,0,5].forEach(d=>{g.moveTo(x+d,y);g.lineTo(x+d*1.5+a,y-11)});g.stroke()}
   [['Alun-Alun Desa',1200,750],['Kasepuhan',450,80],['Pasar Tradisional',1550,110],['Angkringan & Gudeg',1550,1100],['Pemukiman Warga',430,1130]].forEach(a=>teks(a[0],a[1],a[2],24));
-  RUMAH.forEach(rumah);PAGAR.forEach(([x,y,w,h])=>{kotak(x,y,w,5,'#7a5a2b');for(let i=0;i<w;i+=30)kotak(x+i,y-8,7,h+8,'#6b4226')});
-  kotak(PAPAN.x-28,PAPAN.y-25,56,38,'#6b4226');teks('Tantangan',PAPAN.x,PAPAN.y-3,11,'#fff3d6');
-  POHON.forEach(([x,y])=>{const a=Math.sin(T*1.3+x*.01)*4;kotak(x-7,y,14,35,'#6b4226');bulat(x+a,y-10,35,'#2f6b35');bulat(x+18+a*1.6,y+4,22,'#3f8244')});
-  NPC.forEach((p,i)=>{
-    const d=t===p?(Math.abs(S.x-p.x)>Math.abs(S.y-p.y)?(S.x<p.x?'kiri':'kanan'):(S.y<p.y?'atas':'bawah')):'bawah';
-    orang(p.x,p.y,p.c,d,null,i*1.7);teks(p.e,p.x+24,p.y+10,18);teks(p.n,p.x,p.y+44);
-    if(S.misi.includes(p.id))teks('✅',p.x,p.y-38,18);else if(p.st&&t!==p)teks(p.st>S.stage?'🔒':'!',p.x,p.y-38,p.st>S.stage?16:24,'#b91c1c');
-  });
-  orang(S.x,S.y,'#d62f2f',arah,jalan?fase:null,5);teks('Kamu',S.x,S.y+44,12);
+  // Y-sorting: yang alasnya lebih bawah digambar belakangan (tampak di depan)
+  const lapis=[
+    ...RUMAH.map(r=>[r[1]+r[3],()=>rumah(r)]),
+    ...PAGAR.map(([x,y,w,h])=>[y+h,()=>{kotak(x,y,w,5,'#7a5a2b');for(let i=0;i<w;i+=30)kotak(x+i,y-8,7,h+8,'#6b4226')}]),
+    [PAPAN.y+31,()=>{kotak(PAPAN.x-28,PAPAN.y-25,56,38,'#6b4226');kotak(PAPAN.x-3,PAPAN.y+13,6,18,'#4a2c1d');teks('Tantangan',PAPAN.x,PAPAN.y-3,11,'#fff3d6')}],
+    ...POHON.map(([x,y])=>[y+35,()=>{const a=Math.sin(T*1.3+x*.01)*4;kotak(x-7,y,14,35,'#6b4226');bulat(x+a,y-10,35,'#2f6b35');bulat(x+18+a*1.6,y+4,22,'#3f8244')}]),
+    ...NPC.map((p,i)=>[p.y+28,()=>{
+      const d=t===p?(Math.abs(S.x-p.x)>Math.abs(S.y-p.y)?(S.x<p.x?'kiri':'kanan'):(S.y<p.y?'atas':'bawah')):'bawah';
+      orang(p.x,p.y,p.c,d,null,i*1.7);teks(p.e,p.x+24,p.y+10,18);teks(p.n,p.x,p.y+44);
+      if(S.misi.includes(p.id))teks('✅',p.x,p.y-38,18);else if(p.st&&t!==p)teks(p.st>S.stage?'🔒':'!',p.x,p.y-38,p.st>S.stage?16:24,'#b91c1c');
+    }]),
+    [S.y+28,()=>{orang(S.x,S.y,'#d62f2f',arah,jalan?fase:null,5);teks('Kamu',S.x,S.y+44,12)}]
+  ];
+  lapis.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
   if(t){const x=t.x,y=t.y-52-Math.abs(Math.sin(T*4))*10;bulat(x,y,15,'#fff');kotak(x-4,y+11,8,8,'#fff');teks(t.papan?'?':'💬',x,y+6,17)}
   g.restore();
   daun.forEach((p,i)=>{
@@ -429,16 +459,14 @@ function gameLoop(ms){
   requestAnimationFrame(gameLoop);
   try{
   const dt=Math.min(.05,(ms-last)/1000);last=ms;T=ms/1000;jalan=false;
-  if(main&&!buka){
+  document.body.classList.toggle('bermain',main);
+  if(main&&!buka&&!tegak.matches){
     cepat=Math.max(0,cepat-dt);
     const k=a=>keys[S.tombol[a]]?1:0;
     let dx=k('kanan')-k('kiri')+joy.x,dy=k('bawah')-k('atas')+joy.y;const n=Math.hypot(dx,dy);
     if(n>.15){
       if(n>1){dx/=n;dy/=n}
-      const v=(cepat?340:230)*dt,nx=Math.max(20,Math.min(W-20,S.x+dx*v)),ny=Math.max(40,Math.min(H-50,S.y+dy*v));
-      let pindah=false;
-      if(!tabrak(nx,S.y)){pindah=nx!==S.x;S.x=nx}
-      if(!tabrak(S.x,ny)){pindah=pindah||ny!==S.y;S.y=ny}
+      const v=(cepat?340:230)*dt,pindah=updatePlayerPosition(dx*v,dy*v);
       arah=Math.abs(dx)>Math.abs(dy)?(dx<0?'kiri':'kanan'):(dy<0?'atas':'bawah');
       if(pindah){const dulu=Math.floor(fase/Math.PI);fase+=dt*11;if(Math.floor(fase/Math.PI)!==dulu)SFX.langkah();jalan=gerak=true}
     }else if(gerak){gerak=false;save()}
@@ -464,7 +492,10 @@ addEventListener('pagehide',()=>{if(main)save()});
 document.querySelectorAll('.pad').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();keys[b.dataset.k]=true};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[b.dataset.k]=false});
 
 /* ===== LAYAR PENUH & MULAI ===== */
-function masukFS(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;if(f)Promise.resolve(f.call(d)).catch(()=>{})}
+// Android Chrome bisa mengunci orientasi saat layar penuh; iPhone tidak, jadi ada layar "Putar HP"
+function kunciLandscape(){if(matchMedia('(pointer:coarse)').matches&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}
+const tegak=matchMedia('(orientation:portrait) and (pointer:coarse)');
+function masukFS(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;if(f)Promise.resolve(f.call(d)).then(kunciLandscape).catch(()=>{})}
 function toggleFS(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement||d.msFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen||d.msExitFullscreen).call(d);else masukFS()}
 function mulai(){SFX.start();ikonBisu();masukFS();main=true;$('title').hidden=true;$('title').style.display='none';$('hud').hidden=false;$('ctl').hidden=false;$('mini').hidden=false;document.activeElement.blur();save()}
 function reset(){modal(`<h2 class="text-xl">Reset progres?</h2><p class="my-2">Semua progres dihapus dan kembali ke Stage 1.</p><button class="btn" onclick="hapus()">Ya, hapus</button> <button class="btn" onclick="tutup()">Batal</button>`)}
