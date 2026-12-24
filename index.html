@@ -27,10 +27,21 @@ h1,h2{font-family:Alegreya,serif}
 #fx{width:100vw;height:100vh}
 #hud{position:fixed;top:8px;left:8px;right:8px;pointer-events:none;z-index:10;font-size:14px}
 #hud:not([hidden]){display:flex;flex-wrap:wrap;gap:6px}
-#toast{position:fixed;right:8px;top:100px;z-index:30;opacity:0;pointer-events:none}#hud>*{pointer-events:auto}
+#toast{position:fixed;left:8px;bottom:165px;z-index:30;opacity:0;pointer-events:none}#hud>*{pointer-events:auto}
 #joy,#aksi{z-index:10}
 #joy{background:#0005}
 .wa{background:#25D366;color:#063d1f}
+#mini{position:fixed;right:8px;width:150px;z-index:10;pointer-events:none;text-align:center}
+#mini canvas{width:150px;height:115px;border:5px solid #4a2c1d;border-radius:14px;background:#8fbc62}
+#obj{font:600 11px system-ui;background:#3b2314dd;color:#fff3d6;border-radius:8px;padding:3px}
+#modal .ov{z-index:22}
+.kayu{position:relative;width:min(300px,86vw);padding:14px 26px 40px;background:repeating-linear-gradient(#0000 0 46px,#0003 46px 49px),linear-gradient(#94603f,#5d4037);border:8px solid #d18a0c;border-radius:18px;box-shadow:0 0 0 4px #3b1f04,inset 0 0 0 3px #ffe56b,0 12px 0 4px #0005;text-align:center}
+.papan{margin:-14px 0 16px;padding:10px;background:linear-gradient(#ffef7a,#e0b43c);border-radius:0 0 28px 28px;color:#fff8e0;font:900 24px system-ui;text-shadow:2px 2px 0 #3b1f04,-2px -2px 0 #3b1f04,2px -2px 0 #3b1f04,-2px 2px 0 #3b1f04}
+.emas{display:block;width:100%;margin:12px 0;padding:11px;font:900 19px system-ui;color:#3b1f04;background:linear-gradient(#fff37c,#c98a14);border:3px solid #3b1f04;border-radius:14px;box-shadow:inset 0 -6px 0 #9a5f00,0 5px 0 #0006}
+.emas:active,#tutupMenu:active{transform:translateY(4px);box-shadow:inset 0 -2px 0 #9a5f00,0 1px 0 #0006}
+#tutupMenu[hidden]{display:none}
+.paku{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffe56b;border:2px solid #3b1f04}
+#tutupMenu{position:absolute;left:50%;bottom:-32px;margin-left:-30px;width:60px;height:60px;border-radius:50%;padding:0;margin-top:0;margin-bottom:0}
 td,th{border:1px solid #c9a975;padding:4px;vertical-align:top}
 </style>
 </head>
@@ -38,22 +49,26 @@ td,th{border:1px solid #c9a975;padding:4px;vertical-align:top}
 <canvas id="gameCanvas"></canvas><canvas id="fx"></canvas>
 <div id="hud" class="fixed top-2 inset-x-2 flex flex-wrap gap-2 text-sm z-10" hidden>
   <span class="btn">🙏 <b id="sp"></b>%</span><span class="btn">💰 <b id="uang"></b></span><span class="btn">✅ <b id="misi"></b></span>
-  <button class="btn" onclick="keMenu()">🏠 Menu</button><button class="btn ml-auto" onclick="pepak('kamus')">📖 Pepak</button><button class="btn wa" onclick="lapor()" aria-label="Lapor Bug">🐞</button><button class="btn" onclick="atur()" aria-label="Pengaturan">⚙️</button><button id="bisu" class="btn" onclick="bisu()" aria-label="Bisukan musik dan efek">🔊</button><button class="btn" onclick="toggleFS()" aria-label="Layar penuh">⛶</button>
+  <button class="btn" onclick="pepak('kamus')">📖 Pepak</button><button class="btn wa" onclick="lapor()" aria-label="Lapor Bug">🐞</button><button class="btn" onclick="atur()" aria-label="Pengaturan">⚙️</button><button id="bisu" class="btn" onclick="bisu()" aria-label="Bisukan musik dan efek">🔊</button><button class="btn" onclick="toggleFS()" aria-label="Layar penuh">⛶</button><button class="btn" style="margin-left:auto" onclick="keMenu()" aria-label="Jeda">||</button>
 </div>
 <div id="ctl" hidden><div id="joy"><div id="knob"></div></div><button id="aksi" class="btn" onclick="interact()">Sapa / Jajan</button></div>
-<div id="toast" class="fixed right-2 top-14 btn text-xs z-30 pointer-events-none opacity-0 transition-opacity">Progres tersimpan otomatis ✓</div>
+<div id="toast" class="btn text-xs z-30 pointer-events-none opacity-0 transition-opacity">Progres tersimpan otomatis ✓</div>
 <div id="modal"></div>
-<div id="title" class="ov"><div class="panel text-center">
-  <h1 class="text-4xl mb-1">Jawa Simulator</h1><p class="jv text-xl">ꦗꦮ</p>
-  <p class="my-3">Merantau ke Desa Sinau, sapa warganya, dan belajar unggah-ungguh basa.</p>
-  <button id="mulai" class="btn text-lg" onclick="mulai()"></button><br>
-  <button class="mt-3 text-xs underline" onclick="reset()">Reset Progres</button>
+<div id="mini" hidden><canvas width="150" height="115"></canvas><div id="obj"></div></div>
+<div id="title" class="ov"><div class="kayu">
+  <i class="paku" style="left:4px;top:4px"></i><i class="paku" style="right:4px;top:4px"></i><i class="paku" style="left:4px;bottom:4px"></i><i class="paku" style="right:4px;bottom:4px"></i>
+  <div class="papan" id="judul">JAWA SIMULATOR</div>
+  <button id="mulai" class="emas" onclick="mulai()"></button>
+  <button class="emas" onclick="reset()">RESET</button>
+  <button class="emas" onclick="lapor()">LAPOR BUG</button>
+  <button class="emas" onclick="atur()">PENGATURAN</button>
+  <button id="tutupMenu" class="emas" aria-label="Tutup menu" onclick="mulai()" hidden>✕</button>
 </div></div>
 
 <script>
 const $=id=>document.getElementById(id), KEY='jawa_simulator_save_v1';
 const WASD={atas:'w',bawah:'s',kiri:'a',kanan:'d',aksi:' ',buku:'b'};
-const awal=()=>({x:1200,y:900,sopan:20,uang:15000,misi:[],kata:[],kuis:[],stage:1,petunjuk:false,dawet:false,tombol:{...WASD}});
+const awal=()=>({x:1200,y:900,sopan:20,uang:15000,misi:[],kata:[],kuis:[],stage:1,petunjuk:false,dawet:false,volM:1,volS:1,tombol:{...WASD}});
 let S=awal(), ada=false;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S={...S,...d};if(!d.stage){S.misi=[];S.x=1200;S.y=900}ada=true}}catch(e){}
 let tt;
@@ -89,7 +104,7 @@ class SoundEngine{
       this.next+=.48;this.i++;
     }
   }
-  duck(on=true){if(this.ctx)this.musik.gain.setTargetAtTime(on?.15:1,this.ctx.currentTime,.1)}
+  duck(on=true){if(this.ctx)this.musik.gain.setTargetAtTime((on?.15:1)*S.volM,this.ctx.currentTime,.1)}
   mute(m){if(this.ctx)this.master.gain.setTargetAtTime(m?0:1,this.ctx.currentTime,.03)}
   langkah(){this.nada(95+Math.random()*20,.09,.12,'triangle')}
   blip(){this.nada(620,.05,.05,'triangle')}
@@ -132,7 +147,7 @@ function speakJavanese(text){
   u.lang=v?v.lang:'id-ID';
   // suara Jawa asli tidak perlu ejaan fonetik
   if(v&&norm(v).startsWith('jv'))u.text=text;
-  u.rate=.85;u.pitch=.95;u.volume=1;
+  u.rate=.85;u.pitch=.95;u.volume=S.volS;
   SFX.duck();
   speechSynthesis.speak(u);
 }
@@ -148,7 +163,7 @@ const NPC=[
 ['dewi','Dewi Karang Taruna',1,'n',380,1400,'#d9468f','📋','Jenengmu sapa?','Namamu siapa?','Jenengku Raka.','Nami kula Raka.','F:nami','Asma kula Raka.','D:asma'],
 ['joko','Joko',1,'n',1100,1000,'#0891b2','⚽','Kowe lagi apa?','Kamu sedang apa?','Aku lagi mlaku-mlaku.','Kula saweg mlampah-mlampah.','F:saweg','Aku lagi tindak-tindak.','D:tindak'],
 ['sari','Mbak Sari',2,'a',1220,650,'#2f7d6d','💼','Halo, aku Sari. Panjenengan wis dhahar?','Halo, aku Sari. Kamu sudah makan?','Uwis, aku wis mangan. Panjenengan?','Wis. Kowe wis mangan durung?','K:kowe','Uwis, aku wis dhahar.','D:dhahar'],
-['tejo','Bu Tejo (Sayur)',2,'m',1430,330,'#b4466e','🥬','Mangga, badhe tumbas napa?','Silakan, mau beli apa?','Kula badhe tumbas bayem, Bu. Pinten?','Aku arep tuku bayem. Pira?','K:tuku','Kula badhe mundhut bayem.','D:mundhut'],
+['tejo','Bu Tejo (Beringharjo)',2,'m',1430,330,'#b4466e','🥬','Mangga, badhe tumbas napa?','Silakan, mau beli apa?','Kula badhe tumbas bayem, Bu. Pinten?','Aku arep tuku bayem. Pira?','K:tuku','Kula badhe mundhut bayem.','D:mundhut'],
 ['slamet','Pak Slamet (Becak)',2,'m',1750,700,'#a16207','🚲','Becak, Mas? Badhe dhateng pundi?','Becak, Mas? Mau ke mana?','Dhateng pasar, Pak. Pinten ongkosipun?','Neng pasar. Pira?','K:pira','Kula badhe tindak pasar.','D:tindak'],
 ['rini','Bu Rini (Arisan)',2,'m',1660,330,'#7c3aed','👜','Sampeyan warga enggal, nggih?','Anda warga baru, ya?','Inggih, Bu. Kula nembe pindhah.','Iya, aku lagi pindhah.','K:aku','Inggih, kula nembe rawuh.','D:rawuh'],
 ['eyang','Eyang Kakung',3,'i',740,330,'#3b3f8f','🍵','Sugeng rawuh. Panjenengan saking pundi?','Selamat datang. Kamu dari mana?','Kula saking Medan, Eyang.','Aku saka Medan.','K:aku','Kula rawuh saking Medan.','D:rawuh'],
@@ -162,6 +177,29 @@ const NPC=[
 ['dalang','Ki Dalang',4,'i',520,470,'#1f2937','🎭','Panjenengan remen ningali wayang?','Anda suka menonton wayang?','Inggih, Ki. Kula remen ningali.','Inggih, kula remen mirsani.','D:mirsani','Iya, aku seneng ndelok.','K:ndelok']
 ].map(([id,n,st,r,x,y,c,e,...g])=>({id,n,st,r,x,y,c,e,g,lv:REG[r][0],bg:REG[r][1],fg:REG[r][2]}));
 [['darmi','Angkringan Mbok Darmi',1430,1320,'🍢'],['jum','Gudeg Yu Jum',1690,1530,'🍲']].forEach(([id,n,x,y,e])=>NPC.push({id,n,x,y,e,st:0,warung:1,c:'#b45309',lv:'Warung',bg:'#fde68a'}));
+// naskah khusus: [soal, arti, benar, salah1, sebab1, salah2, sebab2]
+const NASKAH={
+budi:[['Eh, cah anyar! Kok katon ngantuk. Tak jak ngopi jos neng angkringan, gelem?','Eh, anak baru! Kok ngantuk. Mau kuajak ngopi arang di angkringan?','Gelem, Mas! Sing kenthel ya, ben melek.','Inggih, kula purun ngunjuk kopi.','“Ngunjuk” itu Krama Inggil, tak boleh untuk diri sendiri. Kepada Budi cukup “ngombe”.','Wegah, kopi kene mesthi ora enak.','Ragamnya Ngoko, tetapi mencela tawaran orang. Unggah-ungguh juga soal isi ucapan.'],
+['Bengi iki aku ronda. Melu ora? Ana tela godhog lho!','Malam ini aku ronda. Ikut? Ada singkong rebus!','Melu! Jam pira kumpule, Mas?','Mangga, kula ndherek kemawon.','Krama untuk teman ronda terasa berjarak. Cukup “melu”.','Ora, aku arep sare wae.','“Sare” untuk orang yang dihormati. Tidurmu sendiri: “turu”.'],
+['Sip! Jam sanga neng pos. Aja molor, gawanen sarung!','Sip! Jam sembilan di pos. Jangan telat, bawa sarung!','Siap, Mas. Aku nggawa sarung karo senter.','Sendika dhawuh, Mas.','“Sendika dhawuh” untuk atasan atau sesepuh. Ke teman terdengar mengejek.','Ya, aku rawuh jam sanga.','“Rawuh” meninggikan yang datang. Untuk diri sendiri: “teka”.']],
+sari:[['Aku Sari, saka kecamatan. Panjenengan warga anyar sing lagi ndaftar kae, ta?','Aku Sari dari kecamatan. Anda warga baru yang sedang mendaftar itu, kan?','Iya, Mbak. Aku pindhah mrene minggu wingi.','Iya, aku rawuh minggu wingi.','“Rawuh” tidak untuk diri sendiri. Pakai “teka” atau “pindhah”.','Iya. Lha kowe sapa?','Pada kenalan baru, sapa dengan “panjenengan”, bukan “kowe”.'],
+['Dina Minggu ana kerja bakti ngresiki kali. Panjenengan saged rawuh?','Hari Minggu ada kerja bakti membersihkan sungai. Bisa datang?','Isa, Mbak. Aku teka esuk karo nggawa pacul.','Saged. Kula badhe rawuh.','Selain terlalu formal, “rawuh” meninggikan dirimu sendiri.','Males. Kuwi rak gaweane kecamatan.','Menolak kerja bakti dengan menyalahkan lawan bicara dianggap tidak sopan.'],
+['Matur nuwun! Aku isih kudu nggarap laporan neng kantor.','Terima kasih! Aku masih harus mengerjakan laporan.','Ya, Mbak. Panjenengan aja nganti sayah.','Ya, kowe aja nganti kesel.','Maksudnya baik, tetapi untuk dia pakai “panjenengan” dan “sayah”.','Ya, aku tak kondur dhisik.','“Kondur” untuk orang lain. Kamu sendiri “mulih”.']],
+tejo:[['Mangga, bayeme seger, bathike nggih wonten. Badhe mundhut napa?','Mari, bayamnya segar, batik juga ada. Mau beli apa?','Kula badhe tumbas bayem kalih iket, Bu.','Kula badhe mundhut bayem.','Bu Tejo benar memakai “mundhut” untukmu, tetapi untuk dirimu pakai “tumbas”.','Bayem loro, cepet ya.','Ngoko ditambah menyuruh cepat terasa kasar.'],
+['Lha keluargane pripun? Bapak Ibu sami sehat?','Keluarga bagaimana? Bapak Ibu sehat?','Pangestunipun, Bu, sami sehat.','Waras kabeh, ora usah takon.','Ngoko dan memotong basa-basi: dianggap tidak menghargai perhatian.','Sehat, Bu. Bapak nembe tindak kantor.','“Tindak” untuk bapakmu kurang pas kepada orang luar dalam ragam Madya; pakai “kesah”.'],
+['Bathik niki sae, kangge ibune. Satus ewu mawon.','Batik ini bagus, untuk ibumu. Seratus ribu saja.','Angsal kirang, Bu? Wolung dasa ewu nggih.','Larang tenan! Toko liya luwih murah.','Menawar boleh, tetapi membandingkan dengan Ngoko menyinggung pedagang.','Kula paringi wolung dasa ewu.','“Paring” meninggikan si pemberi. Untuk dirimu pakai “bayar” atau “aturi”.']],
+slamet:[['Walah, panas men, Den. Numpak becak mawon, pripun?','Wah, panas sekali. Naik becak saja, bagaimana?','Inggih, Pak. Teng pasar pinten?','Inggih, kula badhe nitih becak.','“Nitih” Krama Inggil. Kamu sendiri “numpak”.','Emoh, becakmu alon.','Menghina pekerjaan orang dengan Ngoko sangat kasar.'],
+['Biasane gangsal welas ewu. Kangge warga enggal, sedasa ewu mawon.','Biasanya lima belas ribu. Untuk warga baru, sepuluh ribu.','Matur nuwun, Pak. Nggih, sedasa ewu.','Nem ewu wae, aja kakehan.','Sudah diberi potongan, lalu ditawar kasar dengan Ngoko.','Nggih, kula paringi sedasa ewu.','“Paring” tidak dipakai untuk pemberian diri sendiri.'],
+['Lare kula ujian sesuk. Nyuwun pandongane nggih.','Anak saya ujian besok. Mohon doanya.','Nggih, Pak. Mugi-mugi lancar ujiane.','Ya, muga-muga ora bodho.','Ngoko dan meragukan anaknya.','Nggih, kula paringi pangestu.','“Paringi pangestu” hanya pantas diucapkan sesepuh.']],
+wati:[['Kula mulang basa Jawi. Panjenengan kepengin sinau?','Saya mengajar bahasa Jawa. Anda ingin belajar?','Inggih, Bu Guru. Kula kepengin sanget.','Inggih, kula kersa.','“Kersa” (mau) adalah Krama Inggil, bukan untuk diri sendiri.','Gelem, yen gratis.','Ngoko bersyarat kepada guru tidak pantas.'],
+['Cobi, Eyang nembe “mangan”. Kramanipun menapa?','Coba, Eyang sedang “makan”. Bahasa halusnya apa?','Eyang nembe dhahar, Bu.','Eyang nembe nedha, Bu.','“Nedha” itu Madya. Untuk Eyang pakai Inggil: “dhahar”.','Eyang lagi mangan, Bu.','“Mangan” Ngoko, kasar untuk sesepuh.'],
+['Leres! Menawi panjenengan piyambak ingkang badhe mangan?','Benar! Kalau kamu sendiri yang mau makan?','Kula badhe nedha, Bu.','Kula badhe dhahar, Bu.','Jebakan klasik: “dhahar” tidak untuk diri sendiri.','Aku arep mangan.','Kepada Bu Guru jangan Ngoko.']],
+lurah:[['Sugeng enjing. Badhe ngurus menapa, Nak?','Selamat pagi. Mau mengurus apa?','Kula badhe lapor pindhah, Pak Lurah.','Aku meh ngurus surat.','Ngoko di kantor kalurahan tidak pantas.','Kula badhe mundhut serat, Pak.','“Mundhut” meninggikan dirimu. Pakai “nyuwun”.'],
+['Sampun mbekta KTP saha serat pengantar?','Sudah membawa KTP dan surat pengantar?','Sampun, Pak. Punika kula aturaken.','Sampun, punika kula paringaken.','Kepada atasan kita “ngaturaken”, bukan “maringi”.','Wis, iki.','Menyodorkan berkas dengan Ngoko sangat tidak sopan.'],
+['Dinten Setu wonten rembug warga. Kula aturi rawuh.','Sabtu ada musyawarah warga. Saya undang hadir.','Inggih, Pak. Kula badhe sowan.','Inggih, kula badhe rawuh.','Undangannya memakai “rawuh” untukmu; jawabanmu memakai “sowan” atau “dhateng”.','Yen sela, aku teka.','Ngoko dan setengah hati menanggapi undangan lurah.']],
+eyang:[['Mangga pinarak, Ngger. Ketingalipun panjenengan sayah.','Silakan duduk, Nak. Kamu tampak lelah.','Matur nuwun, Eyang. Kula nembe mlampah tebih.','Inggih, kula badhe sare mriki.','“Sare” untuk Eyang, bukan dirimu. Lagi pula meminta tidur di rumah orang kurang pantas.','Iya, Mbah, awakku kesel.','Ngoko kepada sesepuh dianggap tidak tahu tata krama.'],
+['Gesang punika alon-alon waton kelakon. Panjenengan mangertos?','Hidup itu pelan asal tercapai. Kamu paham?','Inggih, Eyang. Ingkang baku tumindak kanthi taliti.','Inggih, kula sampun mirsani.','“Mirsani” Krama Inggil. Untuk pahammu sendiri: “mangertos”.','Ora, Mbah. Kuwi kesuwen.','Membantah nasihat dengan Ngoko sangat kasar.'],
+['Dados warga enggal, ajenana sesami. Punapa panjenengan sagah?','Sebagai warga baru, hormatilah sesama. Sanggupkah?','Sendika dhawuh, Eyang. Kula badhe sinau.','Oke, beres, Eyang.','Terlalu santai untuk menjawab wejangan.','Inggih, kula kersa.','“Kersa” meninggikan diri. Pakai “sagah” atau “purun”.']]};
 // percakapan lanjutan per ragam
 const LANJUT={
 n:[['Omahmu saiki neng endi?','Rumahmu sekarang di mana?','Omahku neng cedhak pasar.','Dalem kula wonten celak peken.','D:dalem','Griya kula caket peken.','F:griya'],
@@ -207,7 +245,7 @@ let sesi;
 function dialog(p){
   if(p.warung)return warung(p);
   if(p.st>S.stage)return modal(`${kepala(p,'🔒')}<p class="mt-3">Selesaikan Stage ${S.stage} dulu untuk menyapa beliau.</p>`,true);
-  const k=NPC.indexOf(p),L=LANJUT[p.r];sesi={p,i:0,salah:0,q:[p.g,L[k%3],L[(k+1)%3]]};tanya();
+  const k=NPC.indexOf(p),L=LANJUT[p.r];sesi={p,i:0,salah:0,q:NASKAH[p.id]||[p.g,L[k%3],L[(k+1)%3]]};tanya();
 }
 function tanya(){
   const {p,i,q:daftar}=sesi,t=daftar[i];
@@ -224,8 +262,8 @@ function pilih(j){
     efek(dapat?'+2 Sopan Santun!':'Leres!','#22c55e',true);SFX.benar();return maju();
   }
   S.sopan=Math.max(0,S.sopan-8);sesi.salah++;save();efek('-8 Kurang Halus','#ef4444');SFX.salah();
-  const [kode,kata]=t[j===1?4:6].split(':');
-  modal(`${kepala(sesi.p,'😕')}<div class="mt-3 p-3 rounded-lg bg-amber-200 border-2 border-amber-500"><b>Mengapa kurang tepat</b><p>${SEBAB[kode](kata)}</p><p class="mt-2"><b>Pembenaran:</b> <i>${t[2]}</i>${suara(t[2])}</p></div><div class="flex gap-2 mt-3"><button class="btn" onclick="tanya()">Coba Jawab Lagi</button><button class="btn" onclick="maju()">Lanjut dengan Catatan</button></div>`,true);
+  const sebab=t[j===1?4:6],[kode,kata]=sebab.split(':');
+  modal(`${kepala(sesi.p,'😕')}<div class="mt-3 p-3 rounded-lg bg-amber-200 border-2 border-amber-500"><b>Mengapa kurang tepat</b><p>${/^[DKFHM]:/.test(sebab)?SEBAB[kode](kata):sebab}</p><p class="mt-2"><b>Pembenaran:</b> <i>${t[2]}</i>${suara(t[2])}</p></div><div class="flex gap-2 mt-3"><button class="btn" onclick="tanya()">Coba Jawab Lagi</button><button class="btn" onclick="maju()">Lanjut dengan Catatan</button></div>`,true);
 }
 function maju(){
   if(++sesi.i<sesi.q.length)return tanya();
@@ -242,7 +280,7 @@ function cekStage(){
 }
 const MENU=[['Wedang Jahe',5000,'Jalan lebih cepat 30 detik',()=>cepat=30],['Sego Kucing & Sate Usus',8000,'+5 Sopan Santun',()=>S.sopan=Math.min(100,S.sopan+5)],['Gudeg Komplit',15000,'Jawaban benar disorot 1 kali',()=>S.petunjuk=true],['Dawet Ayu',6000,'Bonus Rp10.000 di misi baru berikutnya',()=>S.dawet=true]];
 let cepat=0;
-function warung(p,pesan=''){modal(`${kepala(p)}<p class="my-2">Uang: Rp${S.uang.toLocaleString('id-ID')} ${pesan}</p>`+MENU.map((m,i)=>`<button class="btn block w-full text-left mb-1" onclick="jajan(${i},'${p.id}')">${m[0]}, Rp${m[1].toLocaleString('id-ID')}<br><small>${m[2]}</small></button>`).join(''))}
+function warung(p,pesan=''){modal(`${kepala(p)}<p class="mt-2">${p.id==='jum'?'Yu Jum: “Gudege taksih anget, Mas. Krecek e pedhes, lho!”':'Mbok Darmi: “Lungguh kene, Le. Jahene lagi umup.”'}</p><p class="my-2">Uang: Rp${S.uang.toLocaleString('id-ID')} ${pesan}</p>`+MENU.map((m,i)=>`<button class="btn block w-full text-left mb-1" onclick="jajan(${i},'${p.id}')">${m[0]}, Rp${m[1].toLocaleString('id-ID')}<br><small>${m[2]}</small></button>`).join(''))}
 function jajan(i,id){
   const m=MENU[i],p=NPC.find(n=>n.id===id);
   if(S.uang<m[1])return SFX.salah(),warung(p,'(uang belum cukup)');
@@ -262,7 +300,7 @@ function kirimWA(){
 let tunggu=null;
 const nama=k=>k===' '?'Spasi':k.toUpperCase();
 function atur(){
-  modal(`${X}<h2 class="text-xl">Pengaturan Kontrol</h2><button class="btn wa mt-2" onclick="lapor()">🐞 Lapor Bug</button><div class="flex gap-2 my-2"><button class="btn" onclick="preset(0)">WASD</button><button class="btn" onclick="preset(1)">Arrow Keys</button></div><p class="text-sm">Custom: klik tombol, lalu tekan tombol baru di keyboard.</p>`+
+  modal(`${X}<h2 class="text-xl">Pengaturan</h2><label class="block text-sm">Volume musik gamelan<input type="range" min="0" max="1" step="0.1" value="${S.volM}" class="w-full" style="width:100%;touch-action:none" onchange="S.volM=+this.value;save()"></label><label class="block text-sm">Volume suara pelafalan<input type="range" min="0" max="1" step="0.1" value="${S.volS}" class="w-full" style="width:100%;touch-action:none" onchange="S.volS=+this.value;save()"></label><button class="btn wa mt-2" onclick="lapor()">🐞 Lapor Bug</button><div class="flex gap-2 my-2"><button class="btn" onclick="preset(0)">WASD</button><button class="btn" onclick="preset(1)">Arrow Keys</button></div><p class="text-sm">Custom: klik tombol, lalu tekan tombol baru di keyboard.</p>`+
   Object.entries({atas:'Atas',bawah:'Bawah',kiri:'Kiri',kanan:'Kanan',aksi:'Interaksi',buku:'Buku Pepak'}).map(([k,l])=>`<div class="flex justify-between mt-1">${l}<button class="btn" onclick="tunggu='${k}';this.textContent='Tekan...'">${nama(S.tombol[k])}</button></div>`).join(''));
 }
 function preset(a){S.tombol=a?{...WASD,atas:'arrowup',bawah:'arrowdown',kiri:'arrowleft',kanan:'arrowright'}:{...WASD};save();atur()}
@@ -337,6 +375,23 @@ function gambarFx(dt){
   teksFx.forEach(e=>{f.globalAlpha=Math.min(1,2-e.u);f.font='bold 22px system-ui';f.textAlign='center';f.lineWidth=5;f.strokeStyle='#fff';f.strokeText(e.t,x,y-e.u*40);f.fillStyle=e.c;f.fillText(e.t,x,y-e.u*40)});
   f.globalAlpha=1;
 }
+const mc=document.querySelector('#mini canvas').getContext('2d');
+const area=p=>p.x>1300&&p.y<700?'Pasar':p.x<1000&&p.y<560?'Pendopo':p.x>1300&&p.y>1050?'Warung':p.x<1000&&p.y>1050?'Pemukiman':'Alun-Alun';
+function peta(){
+  if(!main)return;
+  $('mini').style.top=$('hud').getBoundingClientRect().bottom+6+'px';$('mini').hidden=buka;
+  const k=150/W,m=mc,r=(x,y,w,h,c)=>{m.fillStyle=c;m.fillRect(x*k,y*k,w*k,h*k)},titik=(p,rad,c)=>{m.fillStyle=c;m.beginPath();m.arc(p.x*k,p.y*k,rad,0,7);m.fill()};
+  r(0,0,W,H,'#8fbc62');r(0,890,W,110,'#d9b77c');r(1140,0,110,H,'#d9b77c');r(1000,700,400,400,'#c9b183');
+  SUNGAI.forEach(a=>r(...a,'#4b9cc4'));RUMAH.forEach(a=>r(a[0],a[1],a[2],a[3],a[4]));
+  const st=NPC.filter(p=>p.st===Math.min(S.stage,4));let target=st.filter(p=>!S.misi.includes(p.id));
+  const ulang=!target.length&&S.stage<5;if(ulang)target=st;
+  NPC.filter(p=>p.st&&S.misi.includes(p.id)&&!target.includes(p)).forEach(p=>titik(p,2,'#166534'));
+  target.forEach(p=>titik(p,3+Math.sin(T*5),'#e11d1d'));
+  const a={kiri:Math.PI,kanan:0,atas:-Math.PI/2,bawah:Math.PI/2}[arah],x=S.x*k,y=S.y*k;
+  m.fillStyle='#fff';m.beginPath();m.moveTo(x+Math.cos(a)*9,y+Math.sin(a)*9);m.lineTo(x+Math.cos(a+2)*4,y+Math.sin(a+2)*4);m.lineTo(x+Math.cos(a-2)*4,y+Math.sin(a-2)*4);m.fill();titik(S,3,'#2563eb');
+  const d=p=>Math.hypot(p.x-S.x,p.y-S.y),n=[...target].sort((a,b)=>d(a)-d(b))[0];
+  $('obj').textContent=n?`${ulang?'Ulangi':'Objektif: Temui'} ${n.n} di ${area(n)} (${Math.round(d(n)/10)} m)`:'Semua objektif tuntas 🎓';
+}
 function draw(){
   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
   const batas=(v,m,l)=>l>m?(m-l)/2:Math.max(0,Math.min(m-l,v-l/2)),tx=batas(S.x,W,W0),ty=batas(S.y,H,H0);
@@ -388,13 +443,13 @@ function gameLoop(ms){
       if(pindah){const dulu=Math.floor(fase/Math.PI);fase+=dt*11;if(Math.floor(fase/Math.PI)!==dulu)SFX.langkah();jalan=gerak=true}
     }else if(gerak){gerak=false;save()}
   }
-  draw();gambarFx(dt);
+  draw();peta();gambarFx(dt);
   }catch(e){if(!galat){galat=e.message;console.error(e)}}
 }
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(tunggu&&buka){e.preventDefault();if(k!=='escape'){const lama=S.tombol[tunggu];for(const a in S.tombol)if(S.tombol[a]===k)S.tombol[a]=lama;S.tombol[tunggu]=k;save()}tunggu=null;return atur()}
-  if(k==='escape')return tutup();if(buka||!main)return;
+  if(k==='escape')return buka?tutup():main?keMenu():0;if(buka||!main)return;
   if(k===S.tombol.aksi||k==='enter'){e.preventDefault();interact()}else if(k===S.tombol.buku)pepak('kamus');else keys[k]=true;
 });
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -411,13 +466,14 @@ document.querySelectorAll('.pad').forEach(b=>{b.onpointerdown=e=>{e.preventDefau
 /* ===== LAYAR PENUH & MULAI ===== */
 function masukFS(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;if(f)Promise.resolve(f.call(d)).catch(()=>{})}
 function toggleFS(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement||d.msFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen||d.msExitFullscreen).call(d);else masukFS()}
-function mulai(){SFX.start();ikonBisu();masukFS();main=true;$('title').hidden=true;$('title').style.display='none';$('hud').hidden=false;$('ctl').hidden=false;document.activeElement.blur();save()}
-function reset(){if(!confirm('Hapus semua progres?'))return;try{localStorage.removeItem(KEY)}catch(e){}S=awal();ada=false;label();hud()}
+function mulai(){SFX.start();ikonBisu();masukFS();main=true;$('title').hidden=true;$('title').style.display='none';$('hud').hidden=false;$('ctl').hidden=false;$('mini').hidden=false;document.activeElement.blur();save()}
+function reset(){modal(`<h2 class="text-xl">Reset progres?</h2><p class="my-2">Semua progres dihapus dan kembali ke Stage 1.</p><button class="btn" onclick="hapus()">Ya, hapus</button> <button class="btn" onclick="tutup()">Batal</button>`)}
+function hapus(){try{localStorage.removeItem(KEY)}catch(e){}S=awal();ada=false;cepat=0;kam={x:0,y:0};tutup();label();hud();$('judul').textContent='JAWA SIMULATOR';$('tutupMenu').hidden=true}
 function keMenu(){
   tutup();save();main=false;ada=true;keys={};joy={x:0,y:0};$('knob').style.transform='';
-  $('hud').hidden=true;$('ctl').hidden=true;$('title').hidden=false;$('title').style.display='';label();
+  $('hud').hidden=true;$('ctl').hidden=true;$('mini').hidden=true;$('judul').textContent='JEDA';$('tutupMenu').hidden=false;$('title').hidden=false;$('title').style.display='';label();
 }
-function label(){$('mulai').textContent=ada?'Lanjutkan Permainan':'Mulai Main (Layar Penuh)'}
+function label(){$('mulai').textContent=ada?'LANJUTKAN':'MULAI'}
 label();hud();ikonBisu();requestAnimationFrame(gameLoop);
 </script>
 </body>
